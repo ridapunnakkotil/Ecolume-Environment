@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean Dhafra prototype</title>
+<meta name="claude:search" content="Clean Dhafra is an interactive phone-app prototype for keeping Al Dhafra beaches, mangroves and desert campsites clean. Visitors scan a QR code to check in, report pollution with a photo, return trash bags for points, and rangers see a live map. Made for the Tatweer hackathon Environment track.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f4;--card:#fff;--ink:#0b2f3a;--mute:#547380;--line:#d3e3e2;--pri:#0f6e7a;--onpri:#fff;--good:#2f8f5b;--warn:#c98a12;--bad:#d4513d;--sea:#bfe3ea;--land:#e6dfc8;--tint:#dff0ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1d24;--card:#10303a;--ink:#e6f3f2;--mute:#8fb0b8;--line:#1f4650;--pri:#4cc3d0;--onpri:#04252b;--good:#5fc98b;--warn:#e5b04a;--bad:#f0806d;--sea:#12424e;--land:#3a3a2e;--tint:#143a44}}
+:root[data-theme="dark"]{--bg:#0a1d24;--card:#10303a;--ink:#e6f3f2;--mute:#8fb0b8;--line:#1f4650;--pri:#4cc3d0;--onpri:#04252b;--good:#5fc98b;--warn:#e5b04a;--bad:#f0806d;--sea:#12424e;--land:#3a3a2e;--tint:#143a44}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45;padding-bottom:84px}
+.app{max-width:460px;margin:0 auto;padding:16px}
+h1{font-size:26px;line-height:1.15;margin:4px 0 6px;font-weight:700}
+h2{font-size:19px;margin:0 0 8px}
+p{margin:0 0 10px;color:var(--mute)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--pri)}
+.demo{font-size:12px;color:var(--mute);margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:600 16px "Outfit",system-ui,sans-serif;background:var(--pri);color:var(--onpri);cursor:pointer}
+.btn.alt{background:var(--tint);color:var(--ink)}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.qr{width:150px;height:150px;margin:8px auto 14px;display:block;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:8px}
+.sites{display:grid;gap:8px;margin:10px 0}
+.site{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Outfit",system-ui,sans-serif;cursor:pointer}
+.site small{color:var(--mute);display:block}
+.site[aria-pressed="true"]{border-color:var(--pri);background:var(--tint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{padding:9px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 14px "Outfit",system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
+select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px "Outfit",system-ui,sans-serif}
+.photo{display:grid;place-items:center;min-height:130px;border:2px dashed var(--line);border-radius:14px;color:var(--mute);cursor:pointer;overflow:hidden;text-align:center;padding:8px}
+.photo img{max-width:100%;max-height:200px;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--pri)}
+.stat span{font-size:12px;color:var(--mute)}
+.rule{display:flex;gap:10px;margin:6px 0;color:var(--ink)}
+.bar{height:10px;background:var(--tint);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;color:#fff}
+.new{background:var(--bad)}.onway{background:var(--warn)}.cleaned{background:var(--good)}
+.rep{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.rep:first-of-type{border-top:0}
+.rep small{color:var(--mute);display:block}
+.ok{background:var(--tint);border-radius:14px;padding:12px;margin:10px 0;color:var(--ink)}
+.map{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:5}
+nav div{display:flex;max-width:460px;width:100%}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:500 12px "Outfit",system-ui,sans-serif;padding:6px 0;cursor:pointer;display:grid;gap:2px;justify-items:center}
+nav button[aria-current="page"]{color:var(--pri);font-weight:700}
+nav .ic{font-size:21px;line-height:1}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><span aria-hidden="true">🌊</span> Clean Dhafra</div>
+  <main id="view"></main>
+  <p class="demo">Prototype with demo data. Made for the Tatweer hackathon, Environment track.</p>
+</div>
+<nav aria-label="Main"><div id="tabs"></div></nav>
+<script>
+var SITES=[
+ {id:'ruw',name:'Ruwais Mangrove Shore',kind:'Mangrove',x:55,y:70},
+ {id:'jeb',name:'Jebel Dhanna Beach',kind:'Beach',x:130,y:98},
+ {id:'mir',name:'Mirfa Beach',kind:'Beach',x:235,y:104},
+ {id:'liw',name:'Liwa Dunes Camp',kind:'Desert camp',x:170,y:180}
+];
+var TYPES=['Oil sheen','Waste on beach','Overflowing bin','Other'];
+var S={tab:'scan',site:null,checked:false,bag:null,points:20,returned:3,type:null,photo:null,rsite:'jeb',loc:'',sent:null,
+ reports:[{id:1,type:'Oil sheen',site:'jeb',status:'cleaned',mins:42},{id:2,type:'Waste on beach',site:'mir',status:'new',mins:0}]};
+var TABS=[['scan','▣','Scan'],['report','📷','Report'],['bag','♻️','Return'],['map','🗺️','Map']];
+function $(i){return document.getElementById(i)}
+function site(id){return SITES.filter(function(s){return s.id===id})[0]}
+function go(t){S.tab=t;S.sent=null;draw();window.scrollTo(0,0)}
+function tabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button onclick="go(\''+t[0]+'\')" '+(S.tab===t[0]?'aria-current="page"':'')+'><span class="ic" aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
+function qrSvg(){var c='',i,j,n=9;for(i=0;i<n;i++)for(j=0;j<n;j++){var corner=(i<3&&j<3)||(i<3&&j>5)||(i>5&&j<3);if(corner||((i*7+j*13+i*j)%3===0))c+='<rect x="'+(j*10+5)+'" y="'+(i*10+5)+'" width="10" height="10"/>'}return '<svg class="qr" viewBox="0 0 100 100" fill="currentColor" role="img" aria-label="Example QR code" style="color:var(--ink)">'+c+'</svg>'}
+function vScan(){
+ var h='';
+ if(!S.checked){
+  h+='<h1>Scan the QR code at the site</h1><p>Every beach and campsite has one. Scanning opens this page. No download needed.</p>';
+  h+='<div class="card">'+qrSvg()+'<p style="text-align:center">For this demo, choose where you are:</p><div class="sites">'+SITES.map(function(s){return '<button class="site" aria-pressed="'+(S.site===s.id)+'" onclick="pick(\''+s.id+'\')"><span>'+s.name+'<small>'+s.kind+'</small></span><span aria-hidden="true">'+(S.site===s.id?'✓':'')+'</span></button>'}).join('')+'</div><button class="btn" '+(S.site?'':'disabled')+' onclick="checkin()">Check in</button></div>';
+ }else{
+  var s=site(S.site);
+  h+='<h1>Welcome to '+s.name+'</h1><p>You are checked in. Here is what to do today.</p>';
+  h+='<div class="card"><h2>Site rules</h2><div class="rule"><span>🚯</span><span>Take all your rubbish with you in the bag.</span></div><div class="rule"><span>🐢</span><span>Keep away from nests and mangrove roots.</span></div><div class="rule"><span>📷</span><span>See pollution? Tap Report and send a photo.</span></div></div>';
+  h+='<div class="card"><h2>Your trash bag</h2>'+(S.bag?'<div class="ok">Bag <b>'+S.bag+'</b> is yours. Return it full at the drop point to earn 10 points.</div><button class="btn" onclick="go(\'bag\')">Go to Return</button>':'<p>Collect one bag from the dispenser at the entrance.</p><button class="btn" onclick="getbag()">I have collected a bag</button>')+'</div>';
+  h+='<button class="btn alt" onclick="S.checked=false;S.site=null;S.bag=null;draw()">Leave site</button>';
+ }
+ return h}
+function pick(id){S.site=id;S.rsite=id;draw()}
+function checkin(){S.checked=true;draw()}
+function getbag(){S.bag='CD-'+(1000+Math.floor(Math.random()*9000));draw()}
+function locate(){
+ var s=site(S.rsite);S.loc='Locating…';
+ if(!navigator.geolocation){S.loc='GPS not available here. Tagged to '+s.name+'.';return}
+ try{navigator.geolocation.getCurrentPosition(function(p){S.loc='GPS tagged: '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);if(S.tab==='report')draw()},function(){S.loc='GPS blocked in this preview. Tagged to '+site(S.rsite).name+'.';if(S.tab==='report')draw()},{timeout:4000})}catch(e){S.loc='Tagged to '+s.name+'.'}}
+function vReport(){
+ if(S.sent){return '<h1>Report sent</h1><div class="ok">Thank you. Your report of <b>'+S.sent.type.toLowerCase()+'</b> at '+site(S.sent.site).name+' went to the cleanup team with its GPS tag.</div><button class="btn" onclick="go(\'map\')">See it on the ranger map</button><br><button class="btn alt" onclick="S.sent=null;S.type=null;S.photo=null;draw()">Send another report</button>'}
+ if(!S.loc)locate();
+ var h='<h1>Report pollution</h1><p>Takes about 20 seconds. The cleanup team gets your photo and location.</p><div class="card"><label>What did you see?</label><div class="chips">'+TYPES.map(function(t){return '<button class="chip" aria-pressed="'+(S.type===t)+'" onclick="S.type=\''+t+'\';draw()">'+t+'</button>'}).join('')+'</div>';
+ h+='<label for="ph">Photo</label><label class="photo" for="ph" style="font-weight:500">'+(S.photo?'<img alt="Your photo" src="'+S.photo+'">':'Tap to take or choose a photo')+'</label><input id="ph" type="file" accept="image/*" capture="environment" hidden onchange="photo(this)">';
+ h+='<label for="rs">Place</label><select id="rs" onchange="S.rsite=this.value;S.loc=\'\';draw()">'+SITES.map(function(s){return '<option value="'+s.id+'"'+(S.rsite===s.id?' selected':'')+'>'+s.name+'</option>'}).join('')+'</select>';
+ h+='<p style="margin-top:10px">📍 '+S.loc+'</p><button class="btn" '+(S.type?'':'disabled')+' onclick="sendRep()">Send report</button></div>';
+ return h}
+function photo(el){var f=el.files&&el.files[0];if(!f)return;var r=new FileReader();r.onload=function(){S.photo=r.result;draw()};r.readAsDataURL(f)}
+function sendRep(){var r={id:Date.now(),type:S.type,site:S.rsite,status:'new',mins:0};S.reports.unshift(r);S.sent=r;S.type=null;S.photo=null;S.loc='';draw()}
+function vBag(){
+ var pct=Math.min(100,S.points/50*100);
+ var h='<h1>Return your bag</h1><p>Scan the QR code on the drop point bin. Each full bag earns 10 points.</p>';
+ h+='<div class="card"><h2>'+S.points+' points</h2><div class="bar" role="progressbar" aria-valuenow="'+S.points+'" aria-valuemin="0" aria-valuemax="50"><i style="width:'+pct+'%"></i></div><p>'+(S.points>=50?'Reward unlocked: free coffee at a partner café.':(50-S.points)+' points to a free coffee at a partner café.')+'</p></div>';
+ h+='<div class="card">'+(S.bag?'<p>Your bag: <b>'+S.bag+'</b></p><button class="btn" onclick="ret()">Scan drop point and return bag</button>':'<p>You have no bag yet. Check in at a site and collect one first.</p><button class="btn alt" onclick="go(\'scan\')">Go to Scan</button>')+'</div>';
+ return h}
+function ret(){S.points+=10;S.returned++;S.bag=null;draw();}
+function avg(){var c=S.reports.filter(function(r){return r.status==='cleaned'});if(!c.length)return '-';return Math.round(c.reduce(function(a,r){return a+r.mins},0)/c.length)+' min'}
+function vMap(){
+ var pins=SITES.map(function(s){return '<g><circle cx="'+s.x+'" cy="'+s.y+'" r="4" fill="var(--ink)"/><text x="'+(s.x+8)+'" y="'+(s.y+4)+'" font-size="10" fill="var(--ink)" font-family="Outfit,sans-serif">'+s.name.split(' ')[0]+'</text></g>'}).join('');
+ var col={new:'var(--bad)',onway:'var(--warn)',cleaned:'var(--good)'};
+ var rp=S.reports.map(function(r,i){var s=site(r.site);return '<circle cx="'+(s.x-12+(i%3)*8)+'" cy="'+(s.y-14-(i%2)*6)+'" r="6" fill="'+col[r.status]+'" stroke="var(--card)" stroke-width="2"/>'}).join('');
+ var h='<h1>Ranger dashboard</h1><p>Every report lands here with its location and status.</p>';
+ h+='<div class="stats"><div class="stat"><b>'+S.returned+'</b><span>Bags returned</span></div><div class="stat"><b>'+S.reports.length+'</b><span>Reports</span></div><div class="stat"><b>'+avg()+'</b><span>Avg cleanup time</span></div></div>';
+ h+='<svg class="map" viewBox="0 0 320 220" role="img" aria-label="Map of reports along the Al Dhafra coast"><rect width="320" height="220" fill="var(--sea)"/><path d="M0,60 C50,75 90,100 150,100 S270,112 320,92 L320,220 L0,220 Z" fill="var(--land)"/>'+pins+rp+'</svg>';
+ h+='<div class="card">'+(S.reports.length?S.reports.map(function(r){var lab={new:'New',onway:'Team on the way',cleaned:'Cleaned'}[r.status];var act=r.status==='new'?'<button class="btn sm" onclick="st('+r.id+',\'onway\')">Send team</button>':r.status==='onway'?'<button class="btn sm" onclick="st('+r.id+',\'cleaned\')">Mark cleaned</button>':'';return '<div class="rep"><div><b>'+r.type+'</b><small>'+site(r.site).name+'</small><span class="tag '+r.status+'">'+lab+'</span></div>'+act+'</div>'}).join(''):'<p>No reports yet.</p>')+'</div>';
+ return h}
+function st(id,s){S.reports.forEach(function(r){if(r.id===id){r.status=s;if(s==='cleaned')r.mins=25+Math.floor(Math.random()*35)}});draw()}
+function draw(){tabs();$('view').innerHTML={scan:vScan,report:vReport,bag:vBag,map:vMap}[S.tab]()}
+draw();
+</script>
+</body>
+</html>
